@@ -42,3 +42,13 @@ jobs:
           cache-to: type=gha,mode=max
       - name: smoke test
         run: tests/smoke.sh kingstvis:ci
+
+  ci:
+    if: always()
+    needs: [lint, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
